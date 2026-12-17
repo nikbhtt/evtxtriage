@@ -1,0 +1,10 @@
+{
+  "allow_group_changers": ["it-admin"],
+  "allow_services": ["GoogleUpdaterService"],
+  "allow_ips": [],
+  "fail_threshold": 10,
+  "fail_window_minutes": 10,
+  "success_window_minutes": 30,
+  "spray_min_users": 5,
+  "chain_gap_minutes": 90
+}
