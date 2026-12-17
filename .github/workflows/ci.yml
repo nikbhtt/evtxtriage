@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e .[dev]
+      - run: python examples/build_example.py
+      - run: pytest -q
+      - name: Example run (expects findings, so exit 1 is the pass condition)
+        run: |
+          set +e
+          evtxtriage examples/security.jsonl examples/system.json --config examples/config.json --format json --out report.json --timeline-csv report.csv
+          code=$?
+          set -e
+          test "$code" -eq 1
+          python -c "import json; d=json.load(open('report.json')); assert len(d['chains']) == 1 and d['chains'][0]['linked_account'] == 'svc_backup', d['chains']"
